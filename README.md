@@ -405,5 +405,5 @@ superseded sub-goal pipeline and is kept for reference only. Follow
 
 AnyAppBench builds on [AndroidWorld](https://github.com/google-research/android_world)
 ([paper](https://arxiv.org/abs/2405.14573)). The code under `benchmark/` is distributed
-with the Apache License 2.0; see [`benchmark/LICENSE`](benchmark/LICENSE). The benchmarked
+with the Apache License 2.0; see [`LICENSE`](LICENSE). The benchmarked
 applications are third-party software and remain subject to their own licenses.
