@@ -1,7 +1,9 @@
 import base64
+import copy
 import io
-import os
 import json
+import os
+
 from android_world.agents import new_json_action as json_action
 from android_world.agents.mobile_action_schema import (
     parse_mobile_agent_tool_call,
@@ -9,7 +11,6 @@ from android_world.agents.mobile_action_schema import (
 )
 
 from android_world.agents.function_call_mobile_answer import AndroidWorldMobileUse # TODO
-print('------function_call_mobile_with_answer-------')
 
 from android_world.agents.coordinate_resize import convert_point_format
 
@@ -21,10 +22,6 @@ from qwen_agent.llm.fncall_prompts.nous_fncall_prompt import (
 
 nousprompt = NousFnCallPrompt()
 
-import copy
-import copy
-import io
-import base64
 
 def pil_to_base64_url(image, format="JPEG"):
 
