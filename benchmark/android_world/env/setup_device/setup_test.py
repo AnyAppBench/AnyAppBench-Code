@@ -135,5 +135,43 @@ class InstallApksTest(absltest.TestCase):
     self.mockdownload_and_install_apk.assert_has_calls(expected_calls)
 
 
+
+class InstallAppIfNotInstalledTest(absltest.TestCase):
+
+  def setUp(self):
+    super().setUp()
+    self.env = mock.create_autospec(interface.AsyncEnv)
+    self.enter_context(
+        mock.patch.object(setup, "_APPS", (apps.MarkorApp, apps.CameraApp))
+    )
+    self.mock_package_names = self.enter_context(
+        mock.patch.object(adb_utils, "get_all_package_names", return_value=[])
+    )
+    self.mock_install_apk = self.enter_context(
+        mock.patch.object(setup, "download_and_install_apk")
+    )
+
+  def test_installs_missing_app(self):
+    setup.install_app_if_not_installed("markor", self.env)
+
+    self.mock_install_apk.assert_called_once_with(
+        apps.MarkorApp.apk_names[0], self.env.controller.env
+    )
+
+  def test_skips_app_that_is_already_installed(self):
+    self.mock_package_names.return_value = [apps.MarkorApp.package_name()]
+
+    setup.install_app_if_not_installed("markor", self.env)
+
+    self.mock_install_apk.assert_not_called()
+
+  def test_skips_apps_without_a_registered_apk(self):
+    for app_name in ("camera", "org.fossify.clock"):
+      with self.subTest(app_name=app_name):
+        setup.install_app_if_not_installed(app_name, self.env)
+
+    self.mock_install_apk.assert_not_called()
+
+
 if __name__ == "__main__":
   absltest.main()

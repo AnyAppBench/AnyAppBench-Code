@@ -131,10 +131,29 @@ def setup_app(app: Type[apps.AppSetup], env: interface.AsyncEnv) -> None:
   app_snapshot.save_snapshot(app.app_name, env.controller)
 
 
-def install_app_if_not_installed(app_name: str, env: interface.AsyncEnv):
-  """Installs the apk of an app only if the apk is not installed."""
-  path = apps.download_app_data(apk)
-  adb_utils.install_apk(path, raw_env)
+def install_app_if_not_installed(
+    app_name: str, env: interface.AsyncEnv
+) -> None:
+  """Installs the apk of an app only if the apk is not installed.
+
+  Args:
+    app_name: The short app name, as used by adb_utils. Apps without an
+      AppSetup, such as the cross-app packages, are skipped with a warning
+      because their APKs are provisioned separately.
+    env: The Android environment.
+
+  Raises:
+    RuntimeError: If the app is missing and none of its APKs can be installed.
+  """
+  app = get_app_mapping(app_name)
+  if app is None:
+    logging.warning("No APK is registered for app %r; not installing.", app_name)
+    return
+  if not app.apk_names:  # Ignore 1p apps that don't have an APK.
+    return
+  if is_package_installed(app.package_name(), env):
+    return
+  maybe_install_app(app, env)
 
 
 def maybe_install_app(
