@@ -17,6 +17,7 @@
 import abc
 import base64
 import io
+import json
 import os
 import time
 from typing import Any, Optional
@@ -43,6 +44,36 @@ def image_to_jpeg_bytes(image: Image.Image) -> bytes:
   in_mem_file.seek(0)
   img_bytes = in_mem_file.read()
   return img_bytes
+
+
+def _parse_sse_response(response_text: str) -> str:
+  """Joins the text of an OpenAI-compatible SSE (Server-Sent Events) response.
+
+  Chunks may carry a null ``content`` (for example the initial role chunk or
+  reasoning-only deltas); those contribute no text.
+  """
+  parts = []
+  for line in response_text.split('\n'):
+    line = line.strip()
+    if not line.startswith('data:'):
+      continue
+    json_str = line[len('data:'):].strip()
+    if json_str == '[DONE]':
+      break
+    try:
+      data = json.loads(json_str)
+    except json.JSONDecodeError:
+      continue
+    choices = data.get('choices') if isinstance(data, dict) else None
+    if not choices:
+      continue
+    choice = choices[0]
+    # Streaming delta, then non-streaming message, then plain text completion.
+    message = choice.get('delta') or choice.get('message') or choice
+    text = message.get('content') or message.get('text')
+    if text:
+      parts.append(text)
+  return ''.join(parts)
 
 
 class LlmWrapper(abc.ABC):
@@ -388,7 +419,7 @@ class Gpt4Wrapper(LlmWrapper, MultimodalLlmWrapper):
               full_response.append(chunk.decode('utf-8'))
           
           response_text = '\n'.join(full_response)
-          content = self._parse_sse_response(response_text)
+          content = _parse_sse_response(response_text)
           
           if content:
             return (content, None, response)
@@ -417,37 +448,6 @@ class Gpt4Wrapper(LlmWrapper, MultimodalLlmWrapper):
         print('Error calling LLM, will retry soon...')
         print(e)
     return ERROR_CALLING_LLM, None, None
-
-  def _parse_sse_response(self, response_text: str) -> str:
-    """Parse SSE (Server-Sent Events) response and extract content."""
-    full_content = []
-    
-    for line in response_text.split('\n'):
-      line = line.strip()
-      if not line:
-        continue
-      # Handle SSE format: data:{"choices":...}
-      if line.startswith('data:'):
-        json_str = line[5:].strip()  # Remove 'data:' prefix
-        if json_str == '[DONE]':
-          break
-        try:
-          data = json.loads(json_str)
-          if 'choices' in data and len(data['choices']) > 0:
-            choice = data['choices'][0]
-            # Handle streaming delta format
-            if 'delta' in choice and 'content' in choice['delta']:
-              full_content.append(choice['delta']['content'])
-            # Handle non-streaming message format
-            elif 'message' in choice and 'content' in choice['message']:
-              full_content.append(choice['message']['content'])
-            # Handle text field directly
-            elif 'text' in choice:
-              full_content.append(choice['text'])
-        except Exception:  # pylint: disable=broad-exception-caught
-          continue
-    
-    return ''.join(full_content)
 
 
 class GeminiProxyWrapper(LlmWrapper, MultimodalLlmWrapper):
@@ -486,38 +486,6 @@ class GeminiProxyWrapper(LlmWrapper, MultimodalLlmWrapper):
       text_prompt: str,
   ) -> tuple[str, Optional[bool], Any]:
     return self.predict_mm(text_prompt, [])
-
-  def _parse_sse_response(self, response_text: str) -> str:
-    """Parse SSE (Server-Sent Events) response and extract content."""
-    import json
-    full_content = []
-    
-    for line in response_text.split('\n'):
-      line = line.strip()
-      if not line:
-        continue
-      # Handle SSE format: data:{"choices":...}
-      if line.startswith('data:'):
-        json_str = line[5:].strip()  # Remove 'data:' prefix
-        if json_str == '[DONE]':
-          break
-        try:
-          data = json.loads(json_str)
-          if 'choices' in data and len(data['choices']) > 0:
-            choice = data['choices'][0]
-            # Handle streaming delta format
-            if 'delta' in choice and 'content' in choice['delta']:
-              full_content.append(choice['delta']['content'])
-            # Handle non-streaming message format
-            elif 'message' in choice and 'content' in choice['message']:
-              full_content.append(choice['message']['content'])
-            # Handle text field directly
-            elif 'text' in choice:
-              full_content.append(choice['text'])
-        except json.JSONDecodeError:
-          continue
-    
-    return ''.join(full_content)
 
   def predict_mm(
       self, text_prompt: str, images: list[np.ndarray]
@@ -568,7 +536,7 @@ class GeminiProxyWrapper(LlmWrapper, MultimodalLlmWrapper):
               full_response.append(chunk.decode('utf-8'))
           
           response_text = '\n'.join(full_response)
-          content = self._parse_sse_response(response_text)
+          content = _parse_sse_response(response_text)
           
           if content:
             return (content, None, response)
@@ -697,38 +665,6 @@ class ClaudeProxyWrapper(LlmWrapper, MultimodalLlmWrapper):
   ) -> tuple[str, Optional[bool], Any]:
     return self.predict_mm(text_prompt, [])
 
-  def _parse_sse_response(self, response_text: str) -> str:
-    """Parse SSE (Server-Sent Events) response and extract content."""
-    import json
-    full_content = []
-    
-    for line in response_text.split('\n'):
-      line = line.strip()
-      if not line:
-        continue
-      # Handle SSE format: data:{"choices":...}
-      if line.startswith('data:'):
-        json_str = line[5:].strip()  # Remove 'data:' prefix
-        if json_str == '[DONE]':
-          break
-        try:
-          data = json.loads(json_str)
-          if 'choices' in data and len(data['choices']) > 0:
-            choice = data['choices'][0]
-            # Handle streaming delta format
-            if 'delta' in choice and 'content' in choice['delta']:
-              full_content.append(choice['delta']['content'])
-            # Handle non-streaming message format
-            elif 'message' in choice and 'content' in choice['message']:
-              full_content.append(choice['message']['content'])
-            # Handle text field directly
-            elif 'text' in choice:
-              full_content.append(choice['text'])
-        except json.JSONDecodeError:
-          continue
-    
-    return ''.join(full_content)
-
   def predict_mm(
       self, text_prompt: str, images: list[np.ndarray]
   ) -> tuple[str, Optional[bool], Any]:
@@ -795,7 +731,7 @@ class ClaudeProxyWrapper(LlmWrapper, MultimodalLlmWrapper):
               full_response.append(chunk.decode('utf-8'))
           
           response_text = '\n'.join(full_response)
-          content = self._parse_sse_response(response_text)
+          content = _parse_sse_response(response_text)
           
           if content:
             return (content, None, response)
