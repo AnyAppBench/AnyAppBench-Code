@@ -238,10 +238,11 @@ class GeminiGcpWrapper(LlmWrapper, MultimodalLlmWrapper):
         raise RuntimeError('Gemini response did not include text output.')
       except Exception as e:  # pylint: disable=broad-exception-caught
         counter -= 1
-        print(f'Error calling LLM, will retry in {retry_delay} seconds', flush=True)
+        print('Error calling LLM', flush=True)
         print(e, flush=True)
         if counter > 0:
           # Expo backoff
+          print(f'Will retry in {retry_delay} seconds', flush=True)
           time.sleep(retry_delay)
           retry_delay *= 2
 
@@ -291,10 +292,11 @@ class GeminiGcpWrapper(LlmWrapper, MultimodalLlmWrapper):
         raise RuntimeError('Gemini response did not include text output.')
       except Exception as e:  # pylint: disable=broad-exception-caught
         counter -= 1
-        print('Error calling LLM, will retry in {retry_delay} seconds')
+        print('Error calling LLM')
         print(e)
         if counter > 0:
           # Expo backoff
+          print(f'Will retry in {retry_delay} seconds')
           time.sleep(retry_delay)
           retry_delay *= 2
     raise RuntimeError(f'Error calling LLM. {response}.')
@@ -438,15 +440,17 @@ class Gpt4Wrapper(LlmWrapper, MultimodalLlmWrapper):
           except Exception:
             print(f'API returned status {response.status_code}: {response.text[:500]}')
         
-        time.sleep(wait_seconds)
-        wait_seconds *= 2
         counter -= 1
+        if counter > 0:
+          time.sleep(wait_seconds)
+          wait_seconds *= 2
       except Exception as e:  # pylint: disable=broad-exception-caught
-        time.sleep(wait_seconds)
-        wait_seconds *= 2
         counter -= 1
-        print('Error calling LLM, will retry soon...')
+        print('Error calling LLM')
         print(e)
+        if counter > 0:
+          time.sleep(wait_seconds)
+          wait_seconds *= 2
     return ERROR_CALLING_LLM, None, None
 
 
@@ -545,19 +549,21 @@ class GeminiProxyWrapper(LlmWrapper, MultimodalLlmWrapper):
         else:
           print(f'API returned status {response.status_code}: {response.text[:500]}')
           # Handle rate limiting (429) with longer wait
-          if response.status_code == 429:
+          if response.status_code == 429 and counter > 1:
             wait_seconds = max(wait_seconds, 60)  # Wait at least 60 seconds for rate limiting
             print(f'Rate limited (429), waiting {wait_seconds} seconds before retry...')
         
-        time.sleep(wait_seconds)
-        wait_seconds *= 2
         counter -= 1
+        if counter > 0:
+          time.sleep(wait_seconds)
+          wait_seconds *= 2
       except Exception as e:
-        time.sleep(wait_seconds)
-        wait_seconds *= 2
         counter -= 1
-        print('Error calling LLM, will retry soon...')
+        print('Error calling LLM')
         print(e)
+        if counter > 0:
+          time.sleep(wait_seconds)
+          wait_seconds *= 2
     return ERROR_CALLING_LLM, None, None
 
 
@@ -675,11 +681,12 @@ class ClaudeProxyWrapper(LlmWrapper, MultimodalLlmWrapper):
         try:
           return self._predict_anthropic_messages(text_prompt, images)
         except Exception as e:  # pylint: disable=broad-exception-caught
-          time.sleep(wait_seconds)
-          wait_seconds *= 2
           counter -= 1
-          print('Error calling Claude Messages API, will retry soon...')
+          print('Error calling Claude Messages API')
           print(e, flush=True)
+          if counter > 0:
+            time.sleep(wait_seconds)
+            wait_seconds *= 2
       return ERROR_CALLING_LLM, None, None
 
     headers = {
@@ -750,14 +757,16 @@ class ClaudeProxyWrapper(LlmWrapper, MultimodalLlmWrapper):
           except:
             print(f'API returned status {response.status_code}: {response.text[:500]}')
         
-        time.sleep(wait_seconds)
-        wait_seconds *= 2
         counter -= 1
+        if counter > 0:
+          time.sleep(wait_seconds)
+          wait_seconds *= 2
       except Exception as e:  # pylint: disable=broad-exception-caught
         # Want to catch all exceptions happened during LLM calls.
-        time.sleep(wait_seconds)
-        wait_seconds *= 2
         counter -= 1
-        print('Error calling Claude LLM, will retry soon...')
+        print('Error calling Claude LLM')
         print(e)
+        if counter > 0:
+          time.sleep(wait_seconds)
+          wait_seconds *= 2
     return ERROR_CALLING_LLM, None, None

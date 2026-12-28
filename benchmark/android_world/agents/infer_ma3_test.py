@@ -59,6 +59,32 @@ class InferMA3FailureTest(unittest.TestCase):
     with self.assertRaises(episode_exceptions.ModelEndpointError):
       wrapper.predict_mm("goal", [np.zeros((8, 8, 3), dtype=np.uint8)])
 
+  @mock.patch.object(infer_ma3.time, "sleep", autospec=True)
+  def test_openai_wrappers_do_not_wait_after_last_attempt(self, sleep):
+    for wrapper_type in (infer_ma3.GUIOwlWrapper, infer_ma3.Qwen3VLWrapper):
+      with self.subTest(wrapper=wrapper_type.__name__):
+        sleep.reset_mock()
+        wrapper = self._openai_wrapper(wrapper_type)
+        wrapper.max_retry = 3
+        with self.assertRaises(episode_exceptions.ModelEndpointError):
+          wrapper.predict_mm("goal", [np.zeros((8, 8, 3), dtype=np.uint8)])
+        self.assertEqual(wrapper.bot.chat.completions.create.call_count, 3)
+        self.assertEqual(sleep.call_args_list, [mock.call(20), mock.call(20)])
+
+  @mock.patch.object(infer_ma3.time, "sleep", autospec=True)
+  @mock.patch.object(infer_ma3.requests, "post", autospec=True)
+  def test_qwen_predict_does_not_wait_after_last_attempt(self, post, sleep):
+    post.side_effect = RuntimeError("endpoint unavailable")
+    wrapper = object.__new__(infer_ma3.Qwen3VLPredictWrapper)
+    wrapper.max_retry = 3
+    wrapper.endpoint_url = "http://127.0.0.1:1/predict"
+    wrapper.timeout = 1
+    wrapper.max_tokens = 1
+    with self.assertRaises(episode_exceptions.ModelEndpointError):
+      wrapper.predict_mm("goal", [np.zeros((8, 8, 3), dtype=np.uint8)])
+    self.assertEqual(post.call_count, 3)
+    self.assertEqual(sleep.call_args_list, [mock.call(20), mock.call(20)])
+
 
 if __name__ == "__main__":
   unittest.main()

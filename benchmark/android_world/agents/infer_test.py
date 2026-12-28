@@ -106,5 +106,65 @@ class StreamingWrapperTest(absltest.TestCase):
         sleep.assert_not_called()
 
 
+class RetryWaitTest(absltest.TestCase):
+  """The wrappers wait between attempts, but not after the last one."""
+
+  def _wrappers(self):
+    url = "http://proxy.invalid"
+    kwargs = {"api_key": "k", "max_retry": 3}
+    return {
+        "gpt": (infer.Gpt4Wrapper("m", base_url=url, **kwargs), [30, 60]),
+        "gemini proxy": (
+            infer.GeminiProxyWrapper("m", base_url=url, **kwargs),
+            [30, 60],
+        ),
+        "claude proxy": (
+            infer.ClaudeProxyWrapper("m", base_url=url, **kwargs),
+            [5, 10],
+        ),
+        "claude direct": (infer.ClaudeProxyWrapper("m", **kwargs), [5, 10]),
+    }
+
+  def _assert_waits(self, wrapper, expected_waits, **post_kwargs):
+    with mock.patch.object(
+        infer.requests, "post", **post_kwargs
+    ) as post, mock.patch.object(infer.time, "sleep") as sleep:
+      text, _, _ = wrapper.predict("hi")
+    self.assertEqual(text, infer.ERROR_CALLING_LLM)
+    self.assertEqual(post.call_count, 3)
+    self.assertEqual([c.args[0] for c in sleep.call_args_list], expected_waits)
+
+  def test_no_wait_after_last_exception(self):
+    for name, (wrapper, waits) in self._wrappers().items():
+      with self.subTest(wrapper=name):
+        self._assert_waits(wrapper, waits, side_effect=OSError("down"))
+
+  def test_no_wait_after_last_error_response(self):
+    response = mock.Mock(ok=False, status_code=500, text="down")
+    response.json.return_value = {"error": {"message": "down"}}
+    for name, (wrapper, waits) in self._wrappers().items():
+      with self.subTest(wrapper=name):
+        self._assert_waits(wrapper, waits, return_value=response)
+
+  def test_rate_limit_waits_at_least_a_minute(self):
+    wrapper, _ = self._wrappers()["gemini proxy"]
+    response = mock.Mock(ok=False, status_code=429, text="slow down")
+    self._assert_waits(wrapper, [60, 120], return_value=response)
+
+  def test_gemini_generate_reports_the_real_delay(self):
+    with mock.patch.dict("os.environ", {"GEMINI_API_KEY": "key"}, clear=True):
+      wrapper = infer.GeminiGcpWrapper(max_retry=2)
+    wrapper.client = mock.Mock()
+    wrapper.client.models.generate_content.side_effect = OSError("down")
+    with mock.patch.object(infer.time, "sleep") as sleep, mock.patch(
+        "builtins.print"
+    ) as output:
+      with self.assertRaisesRegex(RuntimeError, "Error calling LLM"):
+        wrapper.generate("hi")
+    sleep.assert_called_once_with(1.0)
+    messages = [str(call.args[0]) for call in output.call_args_list]
+    self.assertEqual(messages.count("Will retry in 1.0 seconds"), 1)
+
+
 if __name__ == "__main__":
   absltest.main()

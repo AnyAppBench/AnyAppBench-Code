@@ -198,11 +198,11 @@ class GUIOwlWrapper(LlmWrapper, MultimodalLlmWrapper):
               return (chat_completion_from_url.choices[0].message.content, payload, chat_completion_from_url)
             except Exception as error:
                 last_error = error
-                time.sleep(wait_seconds)
-                wait_seconds *= 1
                 counter -= 1
-                print('Error calling LLM, will retry soon...')
+                print('Error calling LLM')
                 print(error)
+                if counter > 0:
+                    time.sleep(wait_seconds)
         raise episode_exceptions.ModelEndpointError(
             f"GUI-Owl endpoint failed after {self.max_retry} attempts."
         ) from last_error
@@ -291,11 +291,11 @@ class Qwen3VLWrapper(LlmWrapper, MultimodalLlmWrapper):
               return (chat_completion_from_url.choices[0].message.content, payload, chat_completion_from_url)
             except Exception as error:
                 last_error = error
-                time.sleep(wait_seconds)
-                wait_seconds *= 1
                 counter -= 1
-                print('Error calling LLM, will retry soon...')
+                print('Error calling LLM')
                 print(error)
+                if counter > 0:
+                    time.sleep(wait_seconds)
         raise episode_exceptions.ModelEndpointError(
             f"Qwen3-VL endpoint failed after {self.max_retry} attempts."
         ) from last_error
@@ -450,10 +450,11 @@ class Qwen3VLPredictWrapper(LlmWrapper, MultimodalLlmWrapper):
               return (_format_predict_response(data), payload, data)
             except Exception as error:
                 last_error = error
-                time.sleep(wait_seconds)
                 counter -= 1
-                print('Error calling Qwen3-VL /predict endpoint, will retry soon...')
+                print('Error calling Qwen3-VL /predict endpoint')
                 print(error)
+                if counter > 0:
+                    time.sleep(wait_seconds)
         raise episode_exceptions.ModelEndpointError(
             "Qwen3-VL /predict endpoint failed after "
             f"{self.max_retry} attempts."
