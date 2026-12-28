@@ -45,11 +45,8 @@ def _first_writable_dir(candidates: list[str]) -> str:
 
 
 def _default_runs_root() -> str:
-  user = os.environ.get("USER", "ttran")
   return _first_writable_dir([
       os.environ.get("CATBENCH_RUNS_DIR", ""),
-      f"$HOME/android_world_runs",
-      f"$HOME/{user}/android_world_runs",
       "~/catbench_runs",
       "/tmp/catbench_runs",
   ])

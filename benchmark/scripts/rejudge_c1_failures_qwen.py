@@ -36,9 +36,8 @@ if str(SCRIPT_DIR) not in sys.path:
 import classify_catbench_failures as classifier  # noqa: E402
 
 
-DEFAULT_GEMINI_CSV = Path(
-    "$HOME/anyappbench_results/"
-    "vlm_judge_merged_c1/"
+DEFAULT_GEMINI_CSV = (
+    Path.home() / "anyappbench_results" / "vlm_judge_merged_c1" /
     "merged_failure_mode_case_level_paper_models.csv"
 )
 DEFAULT_CATEGORIES = ("clock", "contacts", "files", "maps", "sms")

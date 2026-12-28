@@ -53,9 +53,7 @@ DEFAULT_APPS = BENCHMARK_ROOT / "app_generalization_apps.csv"
 DEFAULT_SIGNER_AUDIT = (
     BENCHMARK_ROOT / "docs" / "audits" / "pinned_app_signer_audit.json"
 )
-DEFAULT_ARTIFACT_ROOT = Path(
-    "$HOME/anyappbench_apks"
-)
+DEFAULT_ARTIFACT_ROOT = Path.home() / "anyappbench_apks"
 
 HEX_SHA256 = re.compile(r"^[0-9a-f]{64}$")
 PACKAGE_LINE = re.compile(r"^package:\s+(.*)$", re.MULTILINE)

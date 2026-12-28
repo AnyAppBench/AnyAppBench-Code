@@ -1379,12 +1379,12 @@ def _write_markdown(
 
 def _latest_manifest() -> Path:
   candidates = sorted(
-      Path("$HOME/anyappbench_results").glob("*/matrix/*/catbench_5cat_manifest.json"),
+      (Path.home() / "anyappbench_results").glob("*/matrix/*/catbench_5cat_manifest.json"),
       key=lambda path: path.stat().st_mtime if path.exists() else 0.0,
       reverse=True,
   )
   if not candidates:
-    raise FileNotFoundError("No CATBench manifest found under $HOME/anyappbench_results.")
+    raise FileNotFoundError("No CATBench manifest found under ~/anyappbench_results.")
   return candidates[0]
 
 

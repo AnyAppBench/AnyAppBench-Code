@@ -806,7 +806,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--output-dir",
-        default="$HOME/anyappbench_apks",
+        default="~/anyappbench_apks",
         help="Directory to store downloaded APKs.",
     )
     parser.add_argument(

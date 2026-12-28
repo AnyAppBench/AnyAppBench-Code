@@ -13,7 +13,6 @@ import os
 import re
 import signal
 import shlex
-import socket
 import subprocess
 import sys
 import time
@@ -42,9 +41,9 @@ APP_INVENTORY_PATH = BENCHMARK_ROOT / "app_generalization_apps.csv"
 DEFAULT_APP_ARTIFACT_ROOT = Path(
     os.environ.get(
         "CATBENCH_APP_ARTIFACT_ROOT",
-        "$HOME/anyappbench_apks",
+        "~/anyappbench_apks",
     )
-)
+).expanduser()
 PRIMARY_COHORT_PATH = (
     BENCHMARK_ROOT / "configs" / "catbench_5cat_primary_cohort.json"
 )
@@ -166,11 +165,7 @@ def _resolve_source_snapshot_sha256(cli_value: str) -> str:
 
 
 def _default_output_root() -> Path:
-  host = socket.gethostname().split(".", 1)[0].lower()
-  user = os.environ.get("USER", "ttran")
-  if host in {"odin2", "loki3"}:
-    return Path(f"$HOME/{user}/catbench_runs/five_category")
-  return Path(f"$HOME/catbench_runs/five_category")
+  return Path.home() / "catbench_runs" / "five_category"
 
 
 def _expand_env(value: str) -> str:

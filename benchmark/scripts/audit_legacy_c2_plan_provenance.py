@@ -40,26 +40,20 @@ from android_world import registry  # noqa: E402
 from app_generalization_profiles import get_domain_profiles  # noqa: E402
 
 
-DEFAULT_GPT_FILE = Path(
-    "$HOME/anyappbench_plans/gpt54_seed30_5cat.json"
-)
-DEFAULT_GEMINI_FILE = Path(
-    "$HOME/anyappbench_plans/gemini31_seed30_5cat.json"
-)
+DEFAULT_PLAN_DIR = Path.home() / "anyappbench_plans"
+DEFAULT_GPT_FILE = DEFAULT_PLAN_DIR / "gpt54_seed30_5cat.json"
+DEFAULT_GEMINI_FILE = DEFAULT_PLAN_DIR / "gemini31_seed30_5cat.json"
 DEFAULT_COHORT = (
     BENCHMARK_ROOT / "configs" / "catbench_5cat_primary_cohort.json"
 )
 DEFAULT_GPT_LOGS = (
-    Path("$HOME/anyappbench_plans/gpt54_resume_probe_111.log"),
-    Path(
-        "$HOME/anyappbench_plans/"
-        "gpt54_resume_probe_111_after_validator_fix.log"
-    ),
-    Path("$HOME/anyappbench_plans/gpt54_resume2_full.log"),
-    Path("$HOME/anyappbench_plans/gpt54_resume3_full.log"),
+    DEFAULT_PLAN_DIR / "gpt54_resume_probe_111.log",
+    DEFAULT_PLAN_DIR / "gpt54_resume_probe_111_after_validator_fix.log",
+    DEFAULT_PLAN_DIR / "gpt54_resume2_full.log",
+    DEFAULT_PLAN_DIR / "gpt54_resume3_full.log",
 )
 DEFAULT_GEMINI_LOGS = (
-    Path("$HOME/anyappbench_plans/gemini31_seed30_5cat.log"),
+    DEFAULT_PLAN_DIR / "gemini31_seed30_5cat.log",
 )
 
 

@@ -12,9 +12,9 @@ from pathlib import Path
 from typing import Any
 
 
-DEFAULT_CASE_CSV = (
-    "$HOME/anyappbench_results/"
-    "20260525_c1_failure_judge_selected_gemini_vlm_no_qwen30b/"
+DEFAULT_CASE_CSV = str(
+    Path.home() / "anyappbench_results" /
+    "20260525_c1_failure_judge_selected_gemini_vlm_no_qwen30b" /
     "failure_mode_case_level.csv"
 )
 DEFAULT_OUT_DIR = "benchmark/configs/c1_issue_repair_targets"

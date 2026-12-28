@@ -25,15 +25,14 @@ def _first_writable_dir(candidates: list[str]) -> str:
     return os.path.expanduser('~/.cache')
 
 
-_USER_NAME = os.environ.get('USER', '')
 _default_tmp_dir = _first_writable_dir([
     os.environ.get('TMPDIR', ''),
-    os.path.join('$HOME', _USER_NAME, 'tmp') if _USER_NAME else '',
+    '~/tmp',
     '/tmp',
 ])
 _default_cache_root = _first_writable_dir([
     os.environ.get('CATBENCH_HF_CACHE_ROOT', ''),
-    os.path.join('$HOME', _USER_NAME, 'catbench_cache') if _USER_NAME else '',
+    '~/catbench_cache',
     os.environ.get('XDG_CACHE_HOME', ''),
     os.path.expanduser('~/.cache'),
 ])
@@ -180,7 +179,7 @@ _CHECKPOINT_DIR = flags.DEFINE_string(
 
 _OUTPUT_PATH = flags.DEFINE_string(
     'output_path',
-    '$HOME/anyappbench_runs/uitars',
+    os.path.expanduser('~/anyappbench_runs/uitars'),
     'The path to save results to if checkpoint_dir is not provided.',
 )
 

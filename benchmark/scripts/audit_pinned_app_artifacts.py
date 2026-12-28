@@ -17,9 +17,7 @@ BENCHMARK_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_COHORT = BENCHMARK_ROOT / "configs" / "catbench_5cat_primary_cohort.json"
 DEFAULT_PINS = BENCHMARK_ROOT / "configs" / "app_versions_pinned.csv"
 DEFAULT_APPS = BENCHMARK_ROOT / "app_generalization_apps.csv"
-DEFAULT_ARTIFACT_ROOT = Path(
-    "$HOME/anyappbench_apks"
-)
+DEFAULT_ARTIFACT_ROOT = Path.home() / "anyappbench_apks"
 
 
 def _sha256_stream(handle: io.BufferedIOBase) -> str:

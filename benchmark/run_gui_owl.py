@@ -44,14 +44,14 @@ _USER_NAME = os.environ.get("USER", "")
 _DEFAULT_TMP_DIR = _first_writable_dir(
     [
         os.environ.get("TMPDIR", ""),
-        os.path.join("$HOME", _USER_NAME, "tmp") if _USER_NAME else "",
+        "~/tmp",
         "/tmp",
     ]
 )
 _DEFAULT_CACHE_ROOT = _first_writable_dir(
     [
         os.environ.get("CATBENCH_HF_CACHE_ROOT", ""),
-        os.path.join("$HOME", _USER_NAME, "catbench_cache") if _USER_NAME else "",
+        "~/catbench_cache",
         os.path.join("/tmp", f"catbench_cache_{_USER_NAME}") if _USER_NAME else "",
         "/tmp/catbench_cache",
         os.environ.get("XDG_CACHE_HOME", ""),
@@ -115,18 +115,6 @@ def _default_runs_root() -> str:
     explicit = os.environ.get("CATBENCH_RUNS_DIR")
     if explicit:
         return os.path.expanduser(explicit)
-
-    candidates = []
-    if _USER_NAME:
-        candidates.append(os.path.join("$HOME", _USER_NAME, "android_world_runs"))
-    candidates.append(os.path.expanduser("~/catbench_runs"))
-
-    for path in candidates:
-        try:
-            os.makedirs(path, exist_ok=True)
-            return path
-        except OSError:
-            continue
 
     return os.path.expanduser("~/catbench_runs")
 

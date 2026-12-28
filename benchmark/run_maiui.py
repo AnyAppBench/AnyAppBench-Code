@@ -23,19 +23,6 @@ def _default_runs_root() -> str:
     if explicit:
         return os.path.expanduser(explicit)
 
-    user_name = os.environ.get("USER", "")
-    candidates = []
-    if user_name:
-        candidates.append(os.path.join("$HOME", user_name, "android_world_runs"))
-    candidates.append(os.path.expanduser("~/catbench_runs"))
-
-    for path in candidates:
-        try:
-            os.makedirs(path, exist_ok=True)
-            return path
-        except OSError:
-            continue
-
     return os.path.expanduser("~/catbench_runs")
 
 

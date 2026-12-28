@@ -22,11 +22,9 @@ def _first_writable_dir(candidates: list[str]) -> str:
     return '/tmp'
 
 
-_USER_NAME = os.environ.get('USER', '')
 user_tmp_dir = _first_writable_dir([
     os.environ.get('TMPDIR', ''),
-    os.path.join('$HOME', _USER_NAME, 'tmp') if _USER_NAME else '',
-    os.path.join('$HOME', _USER_NAME, 'tmp') if _USER_NAME else '',
+    '~/tmp',
     '/tmp',
 ])
 os.environ['TMPDIR'] = user_tmp_dir
@@ -39,8 +37,6 @@ def _default_runs_root() -> str:
     if explicit:
         return os.path.expanduser(explicit)
     return _first_writable_dir([
-        os.path.join('$HOME', _USER_NAME, 'android_world_runs') if _USER_NAME else '',
-        os.path.join('$HOME', _USER_NAME, 'android_world_runs') if _USER_NAME else '',
         os.path.expanduser('~/catbench_runs'),
         '/tmp/catbench_runs',
     ])

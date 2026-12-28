@@ -39,9 +39,7 @@ BENCHMARK_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_COHORT = BENCHMARK_ROOT / "configs" / "catbench_5cat_primary_cohort.json"
 DEFAULT_PINS = BENCHMARK_ROOT / "configs" / "app_versions_pinned.csv"
 DEFAULT_APPS = BENCHMARK_ROOT / "app_generalization_apps.csv"
-DEFAULT_ARTIFACT_ROOT = Path(
-    "$HOME/anyappbench_apks"
-)
+DEFAULT_ARTIFACT_ROOT = Path.home() / "anyappbench_apks"
 
 APK_SIG_BLOCK_MAGIC = b"APK Sig Block 42"
 APK_SIGNATURE_SCHEMES = {
