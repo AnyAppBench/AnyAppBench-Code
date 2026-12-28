@@ -6,6 +6,10 @@
 container operations. It does not call a model, choose an episode, generate a
 plan, or authorize a CATBench run.
 
+> **Note:** The `docker_*` audit records cited below under `benchmark/docs/audits/`
+> are generated run output. They are git-ignored and not included in this
+> repository.
+
 ## Guarantees and failure behavior
 
 For every `clone_activate` request, the hook:
@@ -150,7 +154,7 @@ The exact receipt hashes and restoration state are recorded in
 `benchmark/docs/audits/docker_avd_snapshot_hook_live_smoke_20260710.json`.
 The byte-exact base-seal evidence, activation receipt, and release receipt are
 stored beside that summary with the `docker_avd_snapshot_hook_*_20260710.json`
-names; their checked-in SHA-256 values equal the hashes captured at runtime.
+names; their recorded SHA-256 values equal the hashes captured at runtime.
 This was storage-and-boot validation only: it initialized no task, took no
 agent action, called no model, and produced no benchmark result. An earlier
 same-day infrastructure smoke observed a copied-AVD duplicate-lock error before

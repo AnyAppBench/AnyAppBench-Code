@@ -446,6 +446,8 @@ miss checks, and was deleted. The composite records are
 `docs/audits/docker_primary_base_candidate_v2_validation_summary_20260710.json`
 and
 `docs/audits/docker_primary_base_candidate_v3_validation_summary_20260711.json`.
+(The `docker_*` audit records named in this section are generated run output and
+are not included in this repository.)
 A later analysis-ineligible v3 Files clone generated a fresh same-boot 23/23
 app attestation, live-rehashed the five Files APK sets, bound the active Docker
 volume/image/ports to its clone receipt, launched 40 durable Files adapter rows,
