@@ -15,10 +15,14 @@ opencv-python
 pandas==2.1.4
 pillow
 pydub
+# SQLite build with FTS4, used by run.py. Wheels exist for Linux x86_64 only.
+pysqlite3-binary; platform_system == "Linux" and platform_machine == "x86_64"
 python-dotenv
 python-Levenshtein
 pytest
 requests
+# Tool-call prompt format for the GUI-Owl, MAI-UI and Qwen3-VL agents.
+qwen-agent
 qwen-vl-utils
 tenacity
 termcolor
